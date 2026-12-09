@@ -9,6 +9,7 @@ jobs:
       run:
         shell: bash -el {0}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.13", "3.14"]
@@ -57,6 +58,14 @@ jobs:
 
         pip install --only-deps .[dev,test]
         pip list
+
+    - name: Verify ASV Windows launcher
+      if: runner.os == 'Windows' && matrix.installer == 'conda'
+      run: |
+        conda list asv
+        where.exe asv
+        asv --version
+        asv machine --yes
 
     - name: Lint
       run: |
